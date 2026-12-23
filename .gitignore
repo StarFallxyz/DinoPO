@@ -1,4 +1,52 @@
-__pycache__
-*.pyc
-outputs
-plan_outputs
+# Python / environment
+__pycache__/
+*.py[cod]
+*.pyd
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
+
+# Tooling and logs
+.hydra/
+wandb/
+*.log
+.env
+.env.*
+
+# Local datasets, checkpoints and caches. Ignore the root name itself so
+# both real directories and symlinks (e.g. data -> /server/shared/data)
+# stay out of version control.
+/data
+/checkpoints
+/ckpt
+/weights
+/pretrained
+/torch_cache
+/hf_cache
+/.cache
+
+# Run outputs
+/outputs
+/plan_outputs
+/results/raw
+/results/videos
+
+# Model / dataset artifacts
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.npz
+*.h5
+*.zip
+*.tar.gz
+*.mp4
+*.avi
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
