@@ -1,3 +1,19 @@
+# DinoPO: Parallelizing Test-Time Planning in DINO-WM
+
+This repository is a course-project fork of **DINO-WM**.
+The upstream model, training code, planners, environments, and evaluation
+code are the original authors' work; see [`UPSTREAM.md`](UPSTREAM.md) for the
+upstream repository, baseline commit, and license.
+
+The project goal is to profile and optimize the inference-time CEM planner of
+DINO-WM with GPU parallelism and operator-level optimizations. The world-model
+checkpoint and CEM planning objective remain unchanged; our changes are
+tracked after the `upstream-base` tag.
+
+## Upstream README
+
+The original DINO-WM README follows.
+
 # **DINO-WM**: World Models on Pre-trained Visual Features enable Zero-shot Planning
 [[Paper]](https://arxiv.org/abs/2411.04983) [[Code]]() [[Data]](https://osf.io/bmw48/?view_only=a56a296ce3b24cceaf408383a175ce28) [[Project Website]](https://dino-wm.github.io/) 
 
@@ -16,8 +32,8 @@
 
 Setup an environment
 ```bash
-git clone https://github.com/gaoyuezhou/dino_wm.git
-cd dino_wm
+git clone https://github.com/StarFallxyz/DinoPO.git
+cd DinoPO
 conda env create -f environment.yaml
 conda activate dino_wm
 ```
