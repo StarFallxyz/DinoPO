@@ -30,6 +30,8 @@ wandb/
 # Run outputs
 /outputs
 /plan_outputs
+/plan_targets.pkl
+/profile_eval.png
 /results/raw
 /results/videos
 

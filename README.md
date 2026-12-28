@@ -10,6 +10,54 @@ DINO-WM with GPU parallelism and operator-level optimizations. The world-model
 checkpoint and CEM planning objective remain unchanged; our changes are
 tracked after the `upstream-base` tag.
 
+## DinoPO notes
+
+The optimized CEM path is implemented in `planning/cem.py` and
+`models/visual_world_model.py`. It has three switches:
+
+- `use_precomputed_obs`: encode each initial observation once and reuse its
+  embedding across CEM candidates and optimization steps (default: on);
+- `batch_evals`: vectorize independent CEM problems over the eval dimension
+  (default: on);
+- `eval_batch_size`: number of eval instances processed per batched rollout
+  chunk (default: 2).
+
+Data, checkpoints, and caches are local and ignored by Git. A typical layout is:
+
+```text
+data/point_maze/
+data/pusht_noise/
+checkpoints/outputs/point_maze/
+checkpoints/outputs/pusht/
+torch_cache/hub/
+```
+
+Set `DATASET_DIR` and `TORCH_HOME` to those directories (absolute paths are
+also supported through environment variables, but should not be written into
+tracked config files). For MuJoCo, set `MUJOCO_PY_MUJOCO_PATH` and
+`LD_LIBRARY_PATH` as described in the upstream README. `models/dino.py` first
+looks for a local DINOv2 checkout at `DINO_V2_REPO`, then at
+`$TORCH_HOME/hub/facebookresearch_dinov2_main`, and finally falls back to
+`torch.hub`.
+
+Python 3.9 note: newer DINOv2 checkouts use Python 3.10 union-type syntax.
+Use a DINOv2 snapshot compatible with Python 3.9 (or run with Python >= 3.10)
+and point `DINO_V2_REPO` or `TORCH_HOME` to it.
+
+The standalone CEM benchmark is:
+
+```bash
+python benchmarks/profile_cem.py --mode baseline --n-evals 1 \
+  --num-samples 300 --opt-steps 30 --topk 30
+python benchmarks/profile_cem.py --mode layer2 --n-evals 2 \
+  --num-samples 300 --opt-steps 10 --topk 30
+```
+
+`--mode baseline` disables both optimizations, `--mode layer1` enables only
+the cached observation embedding, and `--mode layer2` enables both. Add
+`--evaluate` to run the environment success check and `--actions-out` to save
+the predicted actions for numerical comparison.
+
 ## Upstream README
 
 The original DINO-WM README follows.

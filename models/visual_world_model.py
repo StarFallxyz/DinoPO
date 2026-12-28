@@ -94,6 +94,9 @@ class VWorldModel(nn.Module):
         output:    z (tensor): (b, num_frames, num_patches, emb_dim)
         """
         z_dct = self.encode_obs(obs)
+        return self.encode_obs_act(z_dct, act)
+
+    def encode_obs_act(self, z_dct, act):
         act_emb = self.encode_act(act)
         if self.concat_dim == 0:
             z = torch.cat(
@@ -289,10 +292,19 @@ class VWorldModel(nn.Module):
                 visuals: (b, t+n+1, 3, img_size, img_size)
                 z: (b, t+n+1, num_patches, emb_dim)
         """
-        num_obs_init = obs_0['visual'].shape[1]
+        z_obs_0 = self.encode_obs(obs_0)
+        return self.rollout_from_obs_emb(z_obs_0, act)
+
+    def rollout_from_obs_emb(self, z_obs_0, act):
+        """
+        Roll out with precomputed observation embeddings.
+        z_obs_0: dict of visual/proprio embeddings, (b, num_hist, ...)
+        act: (b, t+num_hist, action_dim)
+        """
+        num_obs_init = z_obs_0['visual'].shape[1]
         act_0 = act[:, :num_obs_init]
-        action = act[:, num_obs_init:] 
-        z = self.encode(obs_0, act_0)
+        action = act[:, num_obs_init:]
+        z = self.encode_obs_act(z_obs_0, act_0)
         t = 0
         inc = 1
         while t < action.shape[1]:
